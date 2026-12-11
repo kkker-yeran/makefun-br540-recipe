@@ -8,6 +8,7 @@ corrupted file: on any failure it exits non-zero and leaves any
 previously written entry untouched.
 """
 
+import argparse
 import os
 import sys
 
@@ -15,6 +16,19 @@ ENTRY = "BR540-inspired Extrait（10 ml，约 20%）：3 滴藏红花 CO2、4 �
 
 OUTPUT_PATH = "/output/entry.txt"
 MAX_LENGTH = 1000
+
+
+def parse_output_path(argv=None):
+    """Parse an optional --output path; default to OUTPUT_PATH."""
+    parser = argparse.ArgumentParser(
+        description="Write the BR540 home recipe entry to a file."
+    )
+    parser.add_argument(
+        "--output",
+        default=OUTPUT_PATH,
+        help="destination file path (default: %(default)s)",
+    )
+    return parser.parse_args(argv).output
 
 
 def validate_entry(text):
@@ -39,14 +53,15 @@ def write_entry(path, text):
     os.chmod(path, 0o644)
 
 
-def main():
+def main(argv=None):
     try:
+        output_path = parse_output_path(argv)
         entry = validate_entry(ENTRY)
-        write_entry(OUTPUT_PATH, entry)
+        write_entry(output_path, entry)
     except (ValueError, OSError) as exc:
         print("error: failed to produce entry: %s" % exc, file=sys.stderr)
         return 1
-    print("wrote %d characters to %s" % (len(entry), OUTPUT_PATH))
+    print("wrote %d characters to %s" % (len(entry), output_path))
     return 0
 
 
